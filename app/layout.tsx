@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "@solana/wallet-adapter-react-ui/styles.css";
-import { SolanaProvider } from "@/components/SolanaProvider";
+import SolanaProvider from "@/components/SolanaProvider";
 
 export const metadata: Metadata = {
   title: "FOMO Scanner Pro",
