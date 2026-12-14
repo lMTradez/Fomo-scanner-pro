@@ -212,6 +212,55 @@ export default function TokenPage() {
         </div>
       </section>
 
+<section className="panel">
+  <div className="panel-head">
+    <div>
+      <h2>Live Market Chart</h2>
+      <p>
+        Real-time Solana trading pair · DexScreener
+      </p>
+    </div>
+    <span className="live">
+      <i /> LIVE
+    </span>
+  </div>
+
+  {token.pairAddress ? (
+    <div
+      style={{
+        width: "100%",
+        height: "520px",
+        overflow: "hidden",
+        borderRadius: "12px",
+        background: "#080b12"
+      }}
+    >
+      <iframe
+        key={token.pairAddress}
+        title={`${token.baseToken?.symbol || "Token"} live market chart`}
+        src={`https://dexscreener.com/solana/${token.pairAddress}?embed=1&loadChartSettings=0&trades=0&info=0&chartLeftToolbar=0&chartTheme=dark&theme=dark&chartStyle=1&interval=15&chartType=price`}
+        width="100%"
+        height="100%"
+        style={{
+          border: 0,
+          display: "block"
+        }}
+        allow="clipboard-write"
+        loading="eager"
+      />
+    </div>
+  ) : (
+    <div className="empty">
+      Live chart unavailable for this trading pair.
+    </div>
+  )}
+
+  <p className="footnote">
+    Live chart provided by DexScreener.
+    Chart availability depends on an indexed trading pair.
+  </p>
+</section>
+
       <section className="panel">
         <h2>
           <ShieldCheck /> RugCheck risk analysis
