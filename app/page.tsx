@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
@@ -81,7 +82,30 @@ export default function Home() {
         {error && <div className="notice warning"><AlertTriangle size={17}/>{error}</div>}
         <div className="table-wrap"><table><thead><tr><th>TOKEN</th><th>PRICE</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>24H</th><th>TOOLS</th></tr></thead>
           <tbody>{filtered.map((p:any,i:number)=><tr key={p.pairAddress||p.baseToken?.address||i}>
-            <td><div className="token-cell"><b>{p.baseToken?.name||"Unknown"}</b><small>{p.baseToken?.symbol||"—"} · {short(p.baseToken?.address||"")}</small></div></td>
+            
+<td>
+  <Link
+    href={`/token/${encodeURIComponent(p.baseToken?.address || "")}`}
+    className="token-cell"
+    style={{
+      color: "inherit",
+      textDecoration: "none",
+      display: "flex",
+      flexDirection: "column",
+      cursor: "pointer"
+    }}
+  >
+    <b>{p.baseToken?.name || "Unknown"}</b>
+    <small>
+      {p.baseToken?.symbol || "—"} ·{" "}
+      {short(p.baseToken?.address || "")}
+    </small>
+    <small style={{ color: "#38bdf8" }}>
+      View token analysis →
+    </small>
+  </Link>
+</td>
+<small>{p.baseToken?.symbol||"—"} · {short(p.baseToken?.address||"")}</small></div></td>
             <td>{p.priceUsd ? `$${Number(p.priceUsd).toPrecision(5)}` : "—"}</td>
             <td>{fmt(Number(p.liquidity?.usd||0))}</td><td>{fmt(Number(p.volume?.h24||0))}</td>
             <td className={Number(p.priceChange?.h24)>=0?"positive":"negative"}>{p.priceChange?.h24!=null?`${Number(p.priceChange.h24).toFixed(2)}%`:"—"}</td>
