@@ -59,7 +59,12 @@ export async function GET(request: Request) {
             }
           ]);
 
-          if (!tx) return null;
+          if (!tx) {
+  return {
+    signature: item.signature,
+    error: "Transaction details unavailable from RPC."
+  };
+}
 
           const keys = tx.transaction.message.accountKeys || [];
           const walletIndex = keys.findIndex(
@@ -127,8 +132,15 @@ export async function GET(request: Request) {
             solChange,
             tokenChanges: changes
           };
-        } catch {
-          return null;
+} catch (error) {
+  return {
+    signature: item.signature,
+    error:
+      error instanceof Error
+        ? error.message
+        : "Transaction lookup failed."
+  };
+}
         }
       })
     );
