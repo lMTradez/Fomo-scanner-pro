@@ -137,9 +137,11 @@ export async function GET(request: Request) {
     signature: item.signature,
     error:
       error instanceof Error
-        ? error.message
-        : "Transaction lookup failed."  };
-      })
+  ? error.message
+  : "Transaction lookup failed."
+  };
+      }
+    })
     );
 
     const activity = transactions.filter(Boolean);
