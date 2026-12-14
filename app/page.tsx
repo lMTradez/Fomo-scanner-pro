@@ -105,7 +105,7 @@ export default function Home() {
     </small>
   </Link>
 </td>
-<small>{p.baseToken?.symbol||"—"} · {short(p.baseToken?.address||"")}</small></div></td>
+
             <td>{p.priceUsd ? `$${Number(p.priceUsd).toPrecision(5)}` : "—"}</td>
             <td>{fmt(Number(p.liquidity?.usd||0))}</td><td>{fmt(Number(p.volume?.h24||0))}</td>
             <td className={Number(p.priceChange?.h24)>=0?"positive":"negative"}>{p.priceChange?.h24!=null?`${Number(p.priceChange.h24).toFixed(2)}%`:"—"}</td>
