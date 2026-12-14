@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       });
 
       if (!response.ok) {
-        throw new Error("Solana network request failed.");
+        throw new Error(`Solana RPC HTTP ${response.status}`);
       }
 
       const data = await response.json();
@@ -45,32 +45,39 @@ export async function GET(request: Request) {
 
     const signatures = await rpc("getSignaturesForAddress", [
       wallet,
-      { limit: 20 }
+      { limit: 20, commitment: "confirmed" }
     ]);
 
-    const transactions = await Promise.all(
+    if (!Array.isArray(signatures)) {
+      throw new Error("Solana returned an invalid signature response.");
+    }
+
+    const results = await Promise.all(
       signatures.slice(0, 10).map(async (item: any) => {
         try {
           const tx = await rpc("getTransaction", [
             item.signature,
             {
               encoding: "jsonParsed",
+              commitment: "confirmed",
               maxSupportedTransactionVersion: 0
             }
           ]);
 
           if (!tx) {
-  return {
-    signature: item.signature,
-    error: "Transaction details unavailable from RPC."
-  };
-}
+            return {
+              signature: item.signature,
+              error: "Transaction details unavailable from RPC."
+            };
+          }
 
-          const keys = tx.transaction.message.accountKeys || [];
-          const walletIndex = keys.findIndex(
-            (key: any) =>
-              (typeof key === "string" ? key : key.pubkey) === wallet
-          );
+          const keys = tx.transaction?.message?.accountKeys || [];
+
+          const walletIndex = keys.findIndex((key: any) => {
+            const address =
+              typeof key === "string" ? key : key.pubkey;
+            return address === wallet;
+          });
 
           const meta = tx.meta;
           let solChange = null;
@@ -85,33 +92,43 @@ export async function GET(request: Request) {
           const changes: any[] = [];
 
           if (meta) {
-            const balances = [
-              ...(meta.preTokenBalances || []),
-              ...(meta.postTokenBalances || [])
-            ];
-
             const mints = Array.from(
-              new Set(balances.map((b: any) => b.mint))
+              new Set(
+                [
+                  ...(meta.preTokenBalances || []),
+                  ...(meta.postTokenBalances || [])
+                ].map((balance: any) => balance.mint)
+              )
             );
 
             for (const mint of mints) {
               const before = (meta.preTokenBalances || [])
                 .filter(
-                  (b: any) => b.mint === mint && b.owner === wallet
+                  (balance: any) =>
+                    balance.mint === mint &&
+                    balance.owner === wallet
                 )
                 .reduce(
-                  (sum: number, b: any) =>
-                    sum + Number(b.uiTokenAmount?.uiAmount || 0),
+                  (sum: number, balance: any) =>
+                    sum +
+                    Number(
+                      balance.uiTokenAmount?.uiAmountString || 0
+                    ),
                   0
                 );
 
               const after = (meta.postTokenBalances || [])
                 .filter(
-                  (b: any) => b.mint === mint && b.owner === wallet
+                  (balance: any) =>
+                    balance.mint === mint &&
+                    balance.owner === wallet
                 )
                 .reduce(
-                  (sum: number, b: any) =>
-                    sum + Number(b.uiTokenAmount?.uiAmount || 0),
+                  (sum: number, balance: any) =>
+                    sum +
+                    Number(
+                      balance.uiTokenAmount?.uiAmountString || 0
+                    ),
                   0
                 );
 
@@ -128,31 +145,39 @@ export async function GET(request: Request) {
             time: item.blockTime
               ? new Date(item.blockTime * 1000).toISOString()
               : null,
-            status: item.err ? "Failed" : "Successful",
+            status: meta?.err ? "Failed" : "Successful",
             solChange,
             tokenChanges: changes
           };
-} catch (error) {
-  return {
-    signature: item.signature,
-    error:
-      error instanceof Error
-  ? error.message
-  : "Transaction lookup failed."
-  };
-      }
-    })
+        } catch (error) {
+          return {
+            signature: item.signature,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Transaction lookup failed."
+          };
+        }
+      })
     );
 
-    const activity = transactions.filter(Boolean);
+    const activity = results.filter(
+      (result: any) => !result.error
+    );
+
+    const lookupErrors = results.filter(
+      (result: any) => result.error
+    );
 
     return NextResponse.json({
       wallet,
-      transactionsChecked: activity.length,
       recentSignatures: signatures.length,
+      transactionsRequested: Math.min(signatures.length, 10),
+      transactionsChecked: activity.length,
+      lookupErrors,
       activity,
       disclaimer:
-        "Wallet activity data is not proof of profitable trading or smart-money status. Token balance changes may include transfers, not just trades.",
+        "Wallet activity is not proof of profitable trading or smart-money status. Balance changes may include transfers, not just trades.",
       updatedAt: new Date().toISOString()
     });
   } catch (error) {
