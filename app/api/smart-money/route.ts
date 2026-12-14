@@ -146,8 +146,6 @@ export async function GET(request: Request) {
 
     const activity = transactions.filter(Boolean);
 
-    const activity = transactions.filter(Boolean);
-
     return NextResponse.json({
       wallet,
       transactionsChecked: activity.length,
