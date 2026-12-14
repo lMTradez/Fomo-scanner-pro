@@ -60,7 +60,7 @@ export async function GET(request: Request) {
             {
               encoding: "jsonParsed",
               commitment: "confirmed",
-              maxSupportedTransactionVersion: 0
+              maxSupportedTransactionVersion: 1
             }
           ]);
 
