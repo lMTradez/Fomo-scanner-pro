@@ -186,7 +186,7 @@ export async function GET(request: Request) {
         error:
           error instanceof Error
             ? error.message
-            : "Smart Money data unavailable."
+            : "Smart Money data temporarily unavailable."
       },
       { status: 502 }
     );
