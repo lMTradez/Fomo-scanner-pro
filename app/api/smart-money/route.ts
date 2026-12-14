@@ -138,12 +138,11 @@ export async function GET(request: Request) {
     error:
       error instanceof Error
         ? error.message
-        : "Transaction lookup failed."
-  };
-}
-        }
+        : "Transaction lookup failed."  };
       })
     );
+
+    const activity = transactions.filter(Boolean);
 
     const activity = transactions.filter(Boolean);
 
